@@ -174,12 +174,27 @@ private struct AlertDeviceSection: View {
     @Environment(SnoreMonitor.self) private var monitor
     @AppStorage(AlarmSettings.Key.alertDevice) private var alertDevice = AlarmSettings.Default.alertDevice
     @Binding var showingWatchTest: Bool
+    /// 充電ケーブルがつながっていないか (夜中に電池が切れると知らせられないため)
+    @State private var isUnplugged = ChargeState.isUnplugged
 
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text("知らせる端末")
+                HStack(alignment: .firstTextBaseline) {
+                    Text("知らせる端末")
+                    Spacer()
+                    if alertDevice != .watch && isUnplugged {
+                        UnpluggedBadge()
+                    }
+                }
                 AlertDeviceCarousel(selection: $alertDevice)
+            }
+            .onAppear {
+                UIDevice.current.isBatteryMonitoringEnabled = true
+                isUnplugged = ChargeState.isUnplugged
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification)) { _ in
+                isUnplugged = ChargeState.isUnplugged
             }
             if alertDevice.usesWatch && !monitor.isActive {
                 Button {
@@ -208,6 +223,42 @@ private struct AlertDeviceSection: View {
                 PhraseText("iPhone 本体の振動で知らせます (安定して動きます)。")
             }
         }
+    }
+}
+
+/// 充電の状態。電池の監視を有効にしていないときや判別できないとき (シミュレータなど) は、つながっているとみなす
+enum ChargeState {
+    static var isUnplugged: Bool { UIDevice.current.batteryState == .unplugged }
+}
+
+/// 充電ケーブルがつながっていないことを知らせる目立つ印 (線で消したプラグの絵と短い文)
+private struct UnpluggedBadge: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            ZStack {
+                Image(systemName: "powerplug.fill")
+                    .font(.body.weight(.bold))
+                    .symbolEffect(.pulse)
+                // 赤い太線でプラグに切れ目を入れ、その中に白い斜線を引く
+                Capsule()
+                    .fill(.red)
+                    .frame(width: 6, height: 26)
+                    .rotationEffect(.degrees(-45))
+                Capsule()
+                    .fill(.white)
+                    .frame(width: 2, height: 24)
+                    .rotationEffect(.degrees(-45))
+            }
+            .frame(width: 22, height: 22)
+            Text("充電されていません")
+                .font(.caption.weight(.bold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(.red, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("充電されていません"))
     }
 }
 
