@@ -180,14 +180,16 @@ private struct AlertDeviceSection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("知らせる端末")
-                    Spacer()
-                    if alertDevice != .watch && isUnplugged {
-                        UnpluggedBadge()
-                    }
-                }
+                Text("知らせる端末")
                 AlertDeviceCarousel(selection: $alertDevice)
+            }
+            // 枠の上の線にかかるように、印の中心を枠の上端に合わせる (行の上の余白 約 11pt の分も上げる)
+            .overlay(alignment: .topTrailing) {
+                if alertDevice != .watch && isUnplugged {
+                    UnpluggedBadge()
+                        .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+                        .offset(x: 4, y: -11)
+                }
             }
             .onAppear {
                 UIDevice.current.isBatteryMonitoringEnabled = true
@@ -257,6 +259,7 @@ private struct UnpluggedBadge: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(.red, in: Capsule())
+        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("充電されていません"))
     }
