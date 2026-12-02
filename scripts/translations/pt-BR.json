@@ -110,6 +110,8 @@
 "毎週アラームを止めています": "Alarme desativado toda semana",
 "知らせる端末": "Dispositivo de aviso",
 "充電されていません": "Não está carregando",
+"このまま開始": "Iniciar mesmo assim",
+"一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。": "O microfone fica ligado a noite toda. Sem carregar, a bateria pode acabar durante a noite e o app não conseguirá mais avisar sobre o ronco. Confira se o cabo de carregamento está conectado.",
 "上下にスワイプして切り替えます": "Deslize para cima ou para baixo para trocar.",
 "手順 {1} / {2}": "Passo {1} de {2}",
 "とじる": "Fechar",

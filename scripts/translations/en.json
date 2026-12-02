@@ -110,6 +110,8 @@
 "毎週アラームを止めています": "Alarm off every week",
 "知らせる端末": "Alert Device",
 "充電されていません": "Not Charging",
+"このまま開始": "Start Anyway",
+"一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。": "The microphone runs all night, so without charging the battery may run out during the night and the app can no longer alert you to snoring. Please check that the charging cable is connected.",
 "上下にスワイプして切り替えます": "Swipe up or down to switch.",
 "手順 {1} / {2}": "Step {1} of {2}",
 "とじる": "Close",
