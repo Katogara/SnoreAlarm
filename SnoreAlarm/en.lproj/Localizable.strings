@@ -391,3 +391,5 @@
 "鳴らす時刻と自動終了に別の時刻を指定してください。" = "Set different times for the alarm and auto end.";
 "ほかのアプリの音が流れています。流している音もマイクに入るため、小さないびきを聞き逃すことがあります。音量を小さめにすると聞き逃しにくくなります" = "Audio from another app is playing. The microphone also picks up that sound, so quiet snores may be missed. Turning the volume down makes them less likely to be missed.";
 "充電されていません" = "Not Charging";
+"このまま開始" = "Start Anyway";
+"一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。" = "The microphone runs all night, so without charging the battery may run out during the night and the app can no longer alert you to snoring. Please check that the charging cable is connected.";
