@@ -391,3 +391,5 @@
 "鳴らす時刻と自動終了に別の時刻を指定してください。" = "Pon horas distintas para la alarma y el fin automático.";
 "ほかのアプリの音が流れています。流している音もマイクに入るため、小さないびきを聞き逃すことがあります。音量を小さめにすると聞き逃しにくくなります" = "Otra app está reproduciendo sonido. El micrófono también capta ese sonido, por lo que pueden pasarse por alto ronquidos suaves. Bajar el volumen reduce este riesgo.";
 "充電されていません" = "No se está cargando";
+"このまま開始" = "Empezar de todos modos";
+"一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。" = "El micrófono funciona toda la noche. Sin cargar, la batería puede agotarse durante la noche y la app ya no podrá avisarte de los ronquidos. Comprueba que el cable de carga esté conectado.";
