@@ -391,3 +391,5 @@
 "鳴らす時刻と自動終了に別の時刻を指定してください。" = "Lege unterschiedliche Zeiten für Wecker und automatisches Ende fest.";
 "ほかのアプリの音が流れています。流している音もマイクに入るため、小さないびきを聞き逃すことがあります。音量を小さめにすると聞き逃しにくくなります" = "Eine andere App gibt Ton wieder. Das Mikrofon nimmt diesen Ton ebenfalls auf, daher kann leises Schnarchen überhört werden. Bei geringerer Lautstärke wird es seltener überhört.";
 "充電されていません" = "Lädt nicht";
+"このまま開始" = "Trotzdem starten";
+"一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。" = "Das Mikrofon läuft die ganze Nacht. Ohne Laden kann der Akku in der Nacht leer werden, und die App kann dich dann nicht mehr auf Schnarchen hinweisen. Prüfe bitte, ob das Ladekabel angeschlossen ist.";
