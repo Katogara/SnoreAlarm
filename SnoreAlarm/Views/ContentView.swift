@@ -520,6 +520,8 @@ private struct ControlButtons: View {
     @Environment(SnorePlayer.self) private var player
     @AppStorage(AlarmSettings.Key.alertDevice) private var alertDevice = AlarmSettings.Default.alertDevice
     @State private var showingWatchDemo = false
+    /// 充電していないまま監視を始めようとしたときの注意
+    @State private var showingUnpluggedStart = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -546,8 +548,12 @@ private struct ControlButtons: View {
                 .controlSize(.large)
             } else {
                 Button {
-                    player.stop()
-                    Task { await monitor.start() }
+                    UIDevice.current.isBatteryMonitoringEnabled = true
+                    if ChargeState.isUnplugged {
+                        showingUnpluggedStart = true
+                    } else {
+                        startMonitoring()
+                    }
                 } label: {
                     Label("監視を開始", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
@@ -580,6 +586,18 @@ private struct ControlButtons: View {
                               + SnoreMonitor.demoWatchArrival)
             PhraseText("「開始」を押したら、すぐに iPhone のサイドボタンを押して画面をロックしてください。約\(seconds)秒後に Apple Watch が振動します。画面が点いたままだと、Watch ではなく iPhone が振動します。")
         }
+        // 一晩中マイクを使うため、充電していないと夜中に電池が切れて知らせられなくなる
+        .alert("充電されていません", isPresented: $showingUnpluggedStart) {
+            Button("このまま開始") { startMonitoring() }
+            Button("やめる", role: .cancel) {}
+        } message: {
+            PhraseText("一晩中マイクを使うため、充電しないと夜中に電池が切れて、いびきを知らせられなくなることがあります。充電ケーブルがつながっているか確かめてください。")
+        }
+    }
+
+    private func startMonitoring() {
+        player.stop()
+        Task { await monitor.start() }
     }
 
     private func startDemo() {
