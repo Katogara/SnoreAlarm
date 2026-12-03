@@ -237,21 +237,7 @@ enum ChargeState {
 private struct UnpluggedBadge: View {
     var body: some View {
         HStack(spacing: 4) {
-            ZStack {
-                Image(systemName: "powerplug.fill")
-                    .font(.body.weight(.bold))
-                    .symbolEffect(.pulse)
-                // 赤い太線でプラグに切れ目を入れ、その中に白い斜線を引く
-                Capsule()
-                    .fill(.red)
-                    .frame(width: 6, height: 26)
-                    .rotationEffect(.degrees(-45))
-                Capsule()
-                    .fill(.white)
-                    .frame(width: 2, height: 24)
-                    .rotationEffect(.degrees(-45))
-            }
-            .frame(width: 22, height: 22)
+            UnpluggedPlugGlyph()
             Text("充電されていません")
                 .font(.caption.weight(.bold))
         }
@@ -262,6 +248,42 @@ private struct UnpluggedBadge: View {
         .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("充電されていません"))
+    }
+}
+
+/// 線で消した白いプラグの絵。赤い地の上に置く
+private struct UnpluggedPlugGlyph: View {
+    var body: some View {
+        ZStack {
+            Image(systemName: "powerplug.fill")
+                .font(.body.weight(.bold))
+                .symbolEffect(.pulse)
+            // 赤い太線でプラグに切れ目を入れ、その中に白い斜線を引く
+            Capsule()
+                .fill(.red)
+                .frame(width: 6, height: 26)
+                .rotationEffect(.degrees(-45))
+            Capsule()
+                .fill(.white)
+                .frame(width: 2, height: 24)
+                .rotationEffect(.degrees(-45))
+        }
+        .foregroundStyle(.white)
+        .frame(width: 22, height: 22)
+    }
+}
+
+/// 状態の枠のアイコンの右下に重ねる、充電されていないことを知らせる丸い印 (文字なし)。
+/// 監視中は「知らせる端末」の枠がスクロールしないと見えないため、上の枠でも知らせる
+private struct UnpluggedDot: View {
+    var body: some View {
+        UnpluggedPlugGlyph()
+            .padding(3)
+            .background(.red, in: Circle())
+            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("充電されていません"))
     }
 }
 
@@ -444,6 +466,8 @@ private struct TonightSkipSection: View {
 
 private struct StatusCard: View {
     @Environment(SnoreMonitor.self) private var monitor
+    /// 充電ケーブルがつながっていないか。いびきを聞くのは iPhone なので、知らせる端末にかかわらず出す
+    @State private var isUnplugged = ChargeState.isUnplugged
 
     var body: some View {
         HStack(spacing: 16) {
@@ -451,6 +475,12 @@ private struct StatusCard: View {
                 .font(.system(size: 40))
                 .foregroundStyle(color)
                 .symbolEffect(.pulse, isActive: monitor.state == .alarming)
+                .overlay(alignment: .bottomTrailing) {
+                    if isUnplugged {
+                        UnpluggedDot()
+                            .offset(x: 10, y: 8)
+                    }
+                }
                 .frame(width: 56)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -463,6 +493,13 @@ private struct StatusCard: View {
         }
         .padding()
         .background(color.opacity(0.12))
+        .onAppear {
+            UIDevice.current.isBatteryMonitoringEnabled = true
+            isUnplugged = ChargeState.isUnplugged
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification)) { _ in
+            isUnplugged = ChargeState.isUnplugged
+        }
     }
 
     private var icon: String {
