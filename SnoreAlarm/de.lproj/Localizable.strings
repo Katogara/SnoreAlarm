@@ -395,3 +395,8 @@
 "高 (小さないびきも検知)" = "Hoch (erkennt auch leises Schnarchen)";
 "鳴らす時刻" = "Weckzeit";
 "鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。" = "Die Weckzeit ist dieselbe wie „Endzeit“ in den Einstellungen. Wähle eine andere Zeit.";
+"時計アプリの目覚ましと同じアラームで、止めるまで鳴ります。" = "Klingelt wie ein Wecker der Uhr-App, bis du ihn stoppst.";
+"オンにすると、監視を始めていない夜だけ、時計アプリの目覚ましと同じアラームで知らせます。" = "Wenn aktiviert, klingelt ein Wecker wie in der Uhr-App nur in Nächten, in denen du die Überwachung noch nicht gestartet hast.";
+"監視を始めていない夜は、始めるまで15分おきに4回まで通知を繰り返します。" = "In Nächten ohne gestartete Überwachung wiederholt sich die Mitteilung alle 15 Minuten bis zu 4-mal, bis du startest.";
+"通知に加えて、夜にほかのアプリを開いたとき、いびきアラームに切り替えて監視を始めます。" = "Zusätzlich zu Mitteilungen wechselt das Öffnen einer anderen App in der Nacht zu Schnarchalarm und startet die Überwachung.";
+"詳しい説明" = "Details";
