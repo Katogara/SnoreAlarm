@@ -2,14 +2,14 @@ import SwiftUI
 
 /// 知らせる端末を、楕円の軌道を回る 3D のカルーセルで選ぶ。
 /// 手前に来た端末が選んでいる端末で、大きく色付きで出す。奥の端末は小さく薄くぼかし、軌道に沿って傾けて出す。
-/// 左右か上下に 1 回なぞると隣の端末へ 1 つだけ回り、すばやくなぞったときだけ止まる位置をわずかに行き過ぎてから引き戻される。奥の端末を押すと、その端末が手前に回ってくる
+/// 左右に 1 回なぞると隣の端末へ 1 つだけ回り、すばやくなぞったときだけ止まる位置をわずかに行き過ぎてから引き戻される。奥の端末を押すと、その端末が手前に回ってくる
 struct AlertDeviceCarousel: View {
     @Binding var selection: AlertDevice
     /// 回転の位置 (端末 1 つ分が 1)。整数 n のとき、n 番目 (端末の数で割った余り) の端末が手前に来る
     @State private var rotation: Double
     /// なぞり始めたときの `rotation`。なぞっていないときは nil
     @State private var dragStart: Double?
-    /// なぞり始めの向きが縦か。なぞっているあいだは、この向きの動きだけで回す
+    /// なぞり始めの向きが縦か。縦のときは回さず、リストのスクロールに任せる
     @State private var dragIsVertical = false
     /// なぞり終えた時刻。指を離したときに、指の下に来た端末のボタンが押されたことにならないようにする
     @State private var dragEndedAt = Date.distantPast
@@ -59,16 +59,17 @@ struct AlertDeviceCarousel: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .contentShape(Rectangle())
-                // 左か上になぞると次の端末へ、右か下になぞると前の端末へ回す。
-                // 縦になぞっても回すため、この枠の中ではリストをスクロールさせない (枠の外ではスクロールできる)
-                .highPriorityGesture(
+                // 左になぞると次の端末へ、右になぞると前の端末へ回す。
+                // 上下になぞったときは回さず、リストのスクロールに任せる (利用者の指示、2026-12-06)。
+                // そのため highPriorityGesture ではなく simultaneousGesture にして、スクロールを止めない
+                .simultaneousGesture(
                     DragGesture(minimumDistance: 10)
                         .onChanged { value in
                             if dragStart == nil {
                                 dragStart = rotation
                                 dragIsVertical = abs(value.translation.height) > abs(value.translation.width)
                             }
-                            if let start = dragStart {
+                            if let start = dragStart, !dragIsVertical {
                                 rotation = start + Self.resisted(-along(value.translation) / step)
                             }
                         }
@@ -76,6 +77,7 @@ struct AlertDeviceCarousel: View {
                             guard let start = dragStart else { return }
                             dragStart = nil
                             dragEndedAt = Date()
+                            if dragIsVertical { return }
                             // 1 回なぞると、勢いにかかわらず隣の端末へ 1 つだけ進む。少しだけなら元に戻す
                             let moved = -along(value.predictedEndTranslation) / step
                             let direction: Double = moved > 0.3 ? 1 : (moved < -0.3 ? -1 : 0)
