@@ -587,8 +587,15 @@ final class SnoreMonitor {
     func restoreAlarmsIfMissing() {
         guard SubscriptionStore.shared.canMonitor,
               UserDefaults.standard.bool(forKey: AlarmSettings.Key.bedtimeAlarmEnabled),
-              BedtimeAlarm.isAuthorized else { return }
+              BedtimeAlarm.isSupported else { return }
         schedule = AlarmSettings.load().schedule
+        guard BedtimeAlarm.isAuthorized else {
+            // 「設定」アプリでアラームの許可を切ると、iOS がこのアプリのアラームを消すとみられる (2026-12-06 の夜に鳴らなかった原因)。
+            // 許可がないあいだは、画面を開かなくても通知で代わりに知らせる (アラームの予約は許可がないと何もしない。
+            // 許可がないことは updateReminders がログに残す)
+            updateReminders()
+            return
+        }
         let isMonitoring = state != .idle && !isDemo
         let monitoringUntil = isMonitoring ? (scheduledEnd ?? schedule.nextEnd(after: Date())) : nil
         var dates = schedule.alarmDates(after: Date(), monitoringUntil: monitoringUntil)
