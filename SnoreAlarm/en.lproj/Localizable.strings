@@ -395,3 +395,8 @@
 "高 (小さないびきも検知)" = "High (detects quiet snores too)";
 "鳴らす時刻" = "Alarm Time";
 "鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。" = "The alarm time is the same as “End Time” in Settings. Choose a different time.";
+"時計アプリの目覚ましと同じアラームで、止めるまで鳴ります。" = "Rings like a Clock app alarm until you stop it.";
+"オンにすると、監視を始めていない夜だけ、時計アプリの目覚ましと同じアラームで知らせます。" = "When on, the same kind of alarm as the Clock app rings only on nights you haven’t started monitoring.";
+"監視を始めていない夜は、始めるまで15分おきに4回まで通知を繰り返します。" = "On nights you haven’t started monitoring, a notification repeats every 15 minutes, up to 4 times, until you start.";
+"通知に加えて、夜にほかのアプリを開いたとき、いびきアラームに切り替えて監視を始めます。" = "In addition to notifications, opening another app at night switches to Snore Alarm and starts monitoring.";
+"詳しい説明" = "Details";
