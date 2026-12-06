@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 知らせる端末を、楕円の軌道を回る 3D のカルーセルで選ぶ。
 /// 手前に来た端末が選んでいる端末で、大きく色付きで出す。奥の端末は小さく薄くぼかし、軌道に沿って傾けて出す。
@@ -60,32 +61,10 @@ struct AlertDeviceCarousel: View {
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .contentShape(Rectangle())
                 // 左になぞると次の端末へ、右になぞると前の端末へ回す。
-                // 上下になぞったときは回さず、リストのスクロールに任せる (利用者の指示、2026-12-06)。
-                // そのため highPriorityGesture ではなく simultaneousGesture にして、スクロールを止めない
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 10)
-                        .onChanged { value in
-                            if dragStart == nil {
-                                dragStart = rotation
-                                dragIsVertical = abs(value.translation.height) > abs(value.translation.width)
-                            }
-                            if let start = dragStart, !dragIsVertical {
-                                rotation = start + Self.resisted(-along(value.translation) / step)
-                            }
-                        }
-                        .onEnded { value in
-                            guard let start = dragStart else { return }
-                            dragStart = nil
-                            dragEndedAt = Date()
-                            if dragIsVertical { return }
-                            // 1 回なぞると、勢いにかかわらず隣の端末へ 1 つだけ進む。少しだけなら元に戻す
-                            let moved = -along(value.predictedEndTranslation) / step
-                            let direction: Double = moved > 0.3 ? 1 : (moved < -0.3 ? -1 : 0)
-                            let target = start + direction
-                            settle(at: target, animation: overshoot(toward: target, direction: direction,
-                                                                     speed: abs(along(value.velocity)) / step))
-                        }
-                )
+                // 上下になぞったときは回さず、リストのスクロールに任せる (利用者の指示、2026-12-06)
+                .modifier(HorizontalSwipe(
+                    changed: { translation in dragChanged(translation, step: step) },
+                    ended: { predicted, velocity in dragEnded(predicted: predicted, velocity: velocity, step: step) }))
             }
             .frame(height: Self.height)
 
@@ -123,6 +102,31 @@ struct AlertDeviceCarousel: View {
             @unknown default: break
             }
         }
+    }
+
+    /// なぞっている途中。`translation` はなぞり始めからの動き
+    private func dragChanged(_ translation: CGSize, step: CGFloat) {
+        if dragStart == nil {
+            dragStart = rotation
+            dragIsVertical = abs(translation.height) > abs(translation.width)
+        }
+        if let start = dragStart, !dragIsVertical {
+            rotation = start + Self.resisted(-along(translation) / step)
+        }
+    }
+
+    /// 指を離したとき。`predicted` は勢いを含めて止まりそうな位置までの動き、`velocity` は離したときの速さ (点 / 秒)
+    private func dragEnded(predicted: CGSize, velocity: CGSize, step: CGFloat) {
+        guard let start = dragStart else { return }
+        dragStart = nil
+        dragEndedAt = Date()
+        if dragIsVertical { return }
+        // 1 回なぞると、勢いにかかわらず隣の端末へ 1 つだけ進む。少しだけなら元に戻す
+        let moved = -along(predicted) / step
+        let direction: Double = moved > 0.3 ? 1 : (moved < -0.3 ? -1 : 0)
+        let target = start + direction
+        settle(at: target, animation: overshoot(toward: target, direction: direction,
+                                                 speed: abs(along(velocity)) / step))
     }
 
     /// なぞり始めの向き (横か縦) に沿った動きの量
@@ -173,6 +177,74 @@ struct AlertDeviceCarousel: View {
         let device = device(at: target)
         if device != selection {
             selection = device
+        }
+    }
+}
+
+/// 左右のなぞりだけを拾い、上下のなぞりはリストのスクロールに任せる。
+/// iOS 18 以降は、List の中の SwiftUI の DragGesture が (simultaneousGesture でも) 縦のスクロールを止めてしまう
+/// (実機の IPA #177 で、枠の上側を上下になぞってもスクロールしなかった)。
+/// そのため iOS 18 以降は UIKit のなぞり (UIPanGestureRecognizer) を使い、横に動き出したときだけ始める。
+/// iOS 17 は従来どおり DragGesture で、縦に動き出したら回さない
+private struct HorizontalSwipe: ViewModifier {
+    /// なぞっている途中 (なぞり始めからの動き)
+    let changed: (CGSize) -> Void
+    /// 指を離したとき (勢いを含めて止まりそうな位置までの動き、離したときの速さ)
+    let ended: (CGSize, CGSize) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(HorizontalPan(changed: changed, ended: ended))
+        } else {
+            content.simultaneousGesture(
+                DragGesture(minimumDistance: 10)
+                    .onChanged { changed($0.translation) }
+                    .onEnded { ended($0.predictedEndTranslation, $0.velocity) }
+            )
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct HorizontalPan: UIGestureRecognizerRepresentable {
+    let changed: (CGSize) -> Void
+    let ended: (CGSize, CGSize) -> Void
+
+    /// 離したときの勢いで、あとどれだけ進みそうかを見積もる秒数 (DragGesture の predictedEndTranslation に近づける)
+    private static let momentum: CGFloat = 0.25
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
+        Coordinator()
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        // 横に動き出したときしか始まらないので、横の動きだけを渡す (縦の動きで「縦になぞった」と判定されないように)
+        let t = recognizer.translation(in: recognizer.view)
+        switch recognizer.state {
+        case .began, .changed:
+            changed(CGSize(width: t.x, height: 0))
+        case .ended, .cancelled, .failed:
+            let v = recognizer.velocity(in: recognizer.view)
+            let predicted = CGSize(width: t.x + v.x * Self.momentum, height: 0)
+            // 取り消されたときは動きなしとして、元の端末に戻す
+            ended(recognizer.state == .ended ? predicted : .zero, CGSize(width: v.x, height: 0))
+        default:
+            break
+        }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// 横に動き出したときだけ始める。縦のときは始めず、リストのスクロールが動く
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y)
         }
     }
 }
