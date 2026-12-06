@@ -92,7 +92,13 @@ struct BedtimeAlarmMetadata: AlarmMetadata {}
 private enum BedtimeAlarmScheduler {
     static func replace(with dates: [Date]) async {
         let manager = AlarmManager.shared
-        let existing = (try? manager.alarms) ?? []
+        let existing: [Alarm]
+        do {
+            existing = try manager.alarms
+        } catch {
+            DiagnosticLog.write("alarms: failed to read \(error)")
+            existing = []
+        }
         for alarm in existing {
             try? manager.cancel(id: alarm.id)
         }
@@ -110,7 +116,16 @@ private enum BedtimeAlarmScheduler {
     }
 
     static func restoreIfEmpty(with dates: [Date]) async {
-        let existing = (try? AlarmManager.shared.alarms) ?? []
+        // 一覧を読めなかったときは、残っているのに 0 件と見て二重に予約しないよう、何もしない
+        let existing: [Alarm]
+        do {
+            existing = try AlarmManager.shared.alarms
+        } catch {
+            DiagnosticLog.write("alarms check: failed to read \(error)")
+            return
+        }
+        // 12/6 の夜にアラームが消えた時刻を突き止めるため、確かめるたびに残りの件数を残す
+        DiagnosticLog.write("alarms check: \(existing.count) left, expected \(dates.count)")
         guard existing.isEmpty else { return }
         DiagnosticLog.write("alarms: none found, restoring")
         await replace(with: dates)
