@@ -395,3 +395,8 @@
 "高 (小さないびきも検知)" = "Élevée (détecte aussi les ronflements légers)";
 "鳴らす時刻" = "Heure de l’alarme";
 "鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。" = "L’heure de l’alarme est la même que « Heure de fin » dans Réglages. Choisissez une autre heure.";
+"時計アプリの目覚ましと同じアラームで、止めるまで鳴ります。" = "Sonne comme une alarme de l’app Horloge jusqu’à ce que vous l’arrêtiez.";
+"オンにすると、監視を始めていない夜だけ、時計アプリの目覚ましと同じアラームで知らせます。" = "Si activée, une alarme comme celle de l’app Horloge sonne uniquement les nuits où la surveillance n’a pas démarré.";
+"監視を始めていない夜は、始めるまで15分おきに4回まで通知を繰り返します。" = "Les nuits où la surveillance n’a pas démarré, une notification se répète toutes les 15 minutes, jusqu’à 4 fois, jusqu’à ce que vous démarriez.";
+"通知に加えて、夜にほかのアプリを開いたとき、いびきアラームに切り替えて監視を始めます。" = "En plus des notifications, ouvrir une autre app la nuit bascule vers Alarme Ronflement et démarre la surveillance.";
+"詳しい説明" = "Détails";
