@@ -7,6 +7,8 @@ import SwiftUI
 ///   押した曜日のアラームを毎週止める (休む曜日 `skipWeekdays` に入れる)
 /// それぞれの下にアラームの時刻を小さく出し、止めた日はグレーにして時刻に線を引く
 struct AlarmStripSection: View {
+    /// 見出しの「おやすみコール」を押したときに、おやすみコールの画面を開く
+    @Binding var showingBedtimeAlarm: Bool
     @Environment(SnoreMonitor.self) private var monitor
     @Environment(\.calendar) private var calendar
     @AppStorage(AlarmSettings.Key.scheduleEnabled) private var scheduleEnabled = AlarmSettings.Default.scheduleEnabled
@@ -47,8 +49,20 @@ struct AlarmStripSection: View {
                 }
                 .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
             } header: {
-                // アプリ名「いびきアラーム」と被らないよう、右上の目覚ましのボタンから開く画面と同じ名前とアイコンにする
-                Label("おやすみコール", systemImage: "alarm")
+                // アプリ名「いびきアラーム」と被らないよう、右上の目覚ましのボタンから開く画面と同じ名前とアイコンにする。
+                // 押すと、その画面 (おやすみコールの設定) を開く (利用者の指示、2026-12-06)
+                Button {
+                    showingBedtimeAlarm = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Label("おやすみコール", systemImage: "alarm")
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(BedtimeAlarmView.title)
             } footer: {
                 PhraseText(byWeekday
                            ? "曜日を押すと、毎週その曜日のアラームを止めます。もう一度押すと元に戻ります。"

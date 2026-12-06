@@ -16,7 +16,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                AlarmStripSection()
+                AlarmStripSection(showingBedtimeAlarm: $showingBedtimeAlarm)
 
                 Section {
                     StatusCard()
