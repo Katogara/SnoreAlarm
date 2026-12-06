@@ -94,7 +94,11 @@ final class AlarmNotifier: NSObject, UNUserNotificationCenterDelegate {
         // Watch で音を出さないためには Watch を消音モードにしてもらう
         content.sound = .default
         content.categoryIdentifier = NotificationID.category
-        center.add(UNNotificationRequest(identifier: NotificationID.watchAlert(alarm, tap), content: content, trigger: nil))
+        let id = NotificationID.watchAlert(alarm, tap)
+        // Watch に残った通知の数と、振動で知らせた回数を照らし合わせられるよう、送った通知を 1 件ずつ残す
+        center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { error in
+            DiagnosticLog.write(error.map { "notification failed: id=\(id) \($0)" } ?? "watch notification posted: id=\(id)")
+        }
     }
 
     /// アラームが終わったとき、Watch 向けに送った通知をまとめて消す
@@ -112,7 +116,10 @@ final class AlarmNotifier: NSObject, UNUserNotificationCenterDelegate {
         content.title = String(localized: "Apple Watch のテスト")
         content.body = Phrases.wrapped(String(localized: "手首が振動すれば、いびきのときも Watch で知らせられます。"))
         content.sound = .default
-        center.add(UNNotificationRequest(identifier: "watchTest", content: content, trigger: nil))
+        // テストの通知は消さずに残すので、Watch の通知の数と照らし合わせられるようログに残す
+        center.add(UNNotificationRequest(identifier: "watchTest", content: content, trigger: nil)) { error in
+            DiagnosticLog.write(error.map { "notification failed: id=watchTest \($0)" } ?? "watch notification posted: id=watchTest")
+        }
     }
 
     /// Apple Watch で知らせるのに必要な通知の設定
