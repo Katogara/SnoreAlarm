@@ -395,3 +395,8 @@
 "高 (小さないびきも検知)" = "Alta (detecta também roncos leves)";
 "鳴らす時刻" = "Horário do alarme";
 "鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。" = "O horário do alarme é o mesmo que “Horário de fim” em Ajustes. Escolha outro horário.";
+"時計アプリの目覚ましと同じアラームで、止めるまで鳴ります。" = "Toca como um alarme do app Relógio até você parar.";
+"オンにすると、監視を始めていない夜だけ、時計アプリの目覚ましと同じアラームで知らせます。" = "Quando ativado, um alarme igual ao do app Relógio toca só nas noites em que você não iniciou o monitoramento.";
+"監視を始めていない夜は、始めるまで15分おきに4回まで通知を繰り返します。" = "Nas noites em que você não iniciou o monitoramento, uma notificação se repete a cada 15 minutos, até 4 vezes, até você iniciar.";
+"通知に加えて、夜にほかのアプリを開いたとき、いびきアラームに切り替えて監視を始めます。" = "Além das notificações, abrir outro app à noite muda para o Alarme de Ronco e inicia o monitoramento.";
+"詳しい説明" = "Detalhes";
