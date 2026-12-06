@@ -428,6 +428,16 @@ final class MonitoringScheduleTests: XCTestCase {
         XCTAssertEqual(schedule.nextStart(after: date(22, 7, 0), calendar: calendar), date(22, 23, 0))
     }
 
+    /// 自動終了は、始め忘れの防止 (isOn) のオン・オフにかかわらず、autoStop で決まる
+    func testAutoStopIsIndependentOfBedtimeReminder() {
+        var schedule = MonitoringSchedule(isOn: false, startMinutes: 23 * 60, endMinutes: 7 * 60)
+        XCTAssertEqual(schedule.autoStopDate(after: date(21, 23, 30), calendar: calendar), date(22, 7, 0))
+        schedule.autoStop = false
+        XCTAssertNil(schedule.autoStopDate(after: date(21, 23, 30), calendar: calendar))
+        schedule.isOn = true
+        XCTAssertNil(schedule.autoStopDate(after: date(21, 23, 30), calendar: calendar))
+    }
+
     func testSameDayWindow() {
         let schedule = MonitoringSchedule(isOn: true, startMinutes: 1 * 60 + 30, endMinutes: 6 * 60 + 15)
         XCTAssertTrue(schedule.contains(date(21, 1, 30), calendar: calendar))
