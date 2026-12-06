@@ -395,3 +395,8 @@
 "高 (小さないびきも検知)" = "Alta (detecta también ronquidos suaves)";
 "鳴らす時刻" = "Hora de la alarma";
 "鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。" = "La hora de la alarma es la misma que «Hora de fin» en Ajustes. Elige otra hora.";
+"時計アプリの目覚ましと同じアラームで、止めるまで鳴ります。" = "Suena como una alarma de la app Reloj hasta que la detengas.";
+"オンにすると、監視を始めていない夜だけ、時計アプリの目覚ましと同じアラームで知らせます。" = "Si está activada, suena una alarma como la de la app Reloj solo las noches en que no hayas iniciado la vigilancia.";
+"監視を始めていない夜は、始めるまで15分おきに4回まで通知を繰り返します。" = "Las noches en que no hayas iniciado la vigilancia, una notificación se repite cada 15 minutos, hasta 4 veces, hasta que empieces.";
+"通知に加えて、夜にほかのアプリを開いたとき、いびきアラームに切り替えて監視を始めます。" = "Además de las notificaciones, al abrir otra app de noche se cambia a Alarma Ronquidos y empieza la vigilancia.";
+"詳しい説明" = "Detalles";
