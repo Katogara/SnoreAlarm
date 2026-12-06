@@ -12,6 +12,8 @@ struct SettingsView: View {
     @AppStorage(AlarmSettings.Key.recordSnores) private var recordSnores = AlarmSettings.Default.recordSnores
     @AppStorage(AlarmSettings.Key.dayBoundaryMinutes) private var dayBoundaryMinutes = AlarmSettings.Default.dayBoundaryMinutes
     @AppStorage(AlarmSettings.Key.watchFallback) private var watchFallback = AlarmSettings.Default.watchFallback
+    @AppStorage(AlarmSettings.Key.autoStopEnabled) private var autoStopEnabled = AlarmSettings.Default.autoStopEnabled
+    @AppStorage(AlarmSettings.Key.scheduleEndMinutes) private var scheduleEndMinutes = AlarmSettings.Default.scheduleEndMinutes
     @State private var showingPaywall = false
     @State private var showingManage = false
 
@@ -84,6 +86,16 @@ struct SettingsView: View {
                     PhraseText("寝付くまでの間は検知しないようにできます。")
                 }
 
+                // 自動終了は監視そのものの設定なので、おやすみコールの画面から移した (2026-12-06、利用者の指摘とチームの検討)
+                Section {
+                    Toggle("朝に自動で終了する", isOn: $autoStopEnabled)
+                    DatePicker("終了の時刻", selection: timeBinding($scheduleEndMinutes), displayedComponents: .hourAndMinute)
+                } header: {
+                    Text("終了")
+                } footer: {
+                    PhraseText("監視を止め忘れても、この時刻に自動で終了します。おやすみコールもこの時刻までを一晩とみなします。")
+                }
+
                 Section {
                     Toggle("いびきを録音する", isOn: $recordSnores)
                 } header: {
@@ -123,6 +135,10 @@ struct SettingsView: View {
                 PaywallView()
             }
             .manageSubscriptionsSheet(isPresented: $showingManage)
+            // 自動終了の設定を、監視中ならすぐ反映する (おやすみコールの予約もし直す)
+            .onDisappear {
+                monitor.applySchedule()
+            }
             .navigationTitle("設定")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

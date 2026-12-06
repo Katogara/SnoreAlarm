@@ -79,7 +79,7 @@ struct AutomationTutorialView: View {
                 Label("かかる時間：5分ほど", systemImage: "clock")
                 Label("作るもの：オートメーション2つ", systemImage: "list.number")
             }
-            PhraseText("夜の時間帯は、メイン画面の右上の目覚ましのボタンから開く画面の「お知らせ」から「自動終了」までの時刻です。")
+            PhraseText("夜の時間帯は、メイン画面の右上の目覚ましのボタンから開く画面の「お知らせ」の時刻から、「設定」の「終了の時刻」までです。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             PhraseText("このガイドとショートカットアプリを行き来しながら進めます。いびきアラームに戻ってくると、続きのページから見られます。")

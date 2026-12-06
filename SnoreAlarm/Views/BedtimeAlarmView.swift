@@ -207,7 +207,8 @@ struct BedtimeAlarmView: View {
                     Text(startGuard == .alarm ? MonitoringSchedule.timeText(scheduleStartMinutes) : String(localized: "オフ"))
                         .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
                         .contentTransition(.numericText())
-                    PhraseText(startGuard == .alarm ? "まだ監視していなければ鳴ります" : "寝る時刻に監視を始めていなければ鳴らします")
+                    // 文言は利用者の指示どおり (2026-12-06)
+                    PhraseText(startGuard == .alarm ? "この時間に監視を始めていなければお知らせします" : "寝る前にいびき監視の開始を忘れていた時のお知らせ機能はオフです")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -218,16 +219,16 @@ struct BedtimeAlarmView: View {
 
             Toggle("アラームで知らせる", isOn: alarmBinding)
             if startGuard == .alarm {
+                // 監視の自動終了は「設定」に移した (おやすみコールとは別の機能のため。2026-12-06)
                 DatePicker("鳴らす時刻", selection: minutesBinding($scheduleStartMinutes), displayedComponents: .hourAndMinute)
-                DatePicker("監視の自動終了", selection: minutesBinding($scheduleEndMinutes), displayedComponents: .hourAndMinute)
             }
         } footer: {
             if startGuard == .alarm && timesAreSame {
-                PhraseText("鳴らす時刻と自動終了に別の時刻を指定してください。")
+                PhraseText("鳴らす時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。")
                     .foregroundStyle(.red)
             } else if startGuard == .alarm {
                 VStack(alignment: .leading, spacing: 4) {
-                    PhraseText("毎日この時刻に、時計アプリの目覚ましと同じアラームで、止めるまで音と振動で知らせます。マナーモードや睡眠モードのときも、アプリを終了していても鳴ります。アラームの「監視を開始」を押すと、いびきアラームが開いて監視を始めます。「止める」を押すと、その夜はもう鳴りません。先に監視を始めていれば、その夜は鳴りません。お風呂などでまだ寝ないときは、メイン画面の「まだ寝ないとき」で、15分後か30分後にもう一度鳴らせます。監視は自動終了の時刻に止まります。")
+                    PhraseText("毎日この時刻に、時計アプリの目覚ましと同じアラームで、止めるまで音と振動で知らせます。マナーモードや睡眠モードのときも、アプリを終了していても鳴ります。アラームの「監視を開始」を押すと、いびきアラームが開いて監視を始めます。「止める」を押すと、その夜はもう鳴りません。先に監視を始めていれば、その夜は鳴りません。お風呂などでまだ寝ないときは、メイン画面の「まだ寝ないとき」で、15分後か30分後にもう一度鳴らせます。")
                     if alarmAuthorization == .denied {
                         PhraseText("アラームが許可されていないため、代わりに通知で知らせます。「設定」アプリでいびきアラームを開き、アラームを許可してください。")
                             .foregroundStyle(.red)
@@ -250,7 +251,6 @@ struct BedtimeAlarmView: View {
             }
             if scheduleEnabled {
                 DatePicker("お知らせ", selection: minutesBinding($scheduleStartMinutes), displayedComponents: .hourAndMinute)
-                DatePicker("自動終了", selection: minutesBinding($scheduleEndMinutes), displayedComponents: .hourAndMinute)
             }
             if startGuard == .autoOpen {
                 Button("自動で開くための登録の手順") {
@@ -261,7 +261,7 @@ struct BedtimeAlarmView: View {
             Text(BedtimeAlarm.isSupported ? String(localized: "ほかの知らせ方") : String(localized: "始め忘れの防止"))
         } footer: {
             if timesAreSame {
-                PhraseText("お知らせと自動終了に別の時刻を指定してください。")
+                PhraseText("お知らせの時刻が「設定」の「終了の時刻」と同じです。別の時刻にしてください。")
                     .foregroundStyle(.red)
             } else {
                 otherFooter
@@ -277,7 +277,7 @@ struct BedtimeAlarmView: View {
                        ? "アラームを使わずに、通知などで監視の始め忘れを防ぐこともできます。"
                        : "監視の始め忘れを防ぐ仕組みを使いません。")
         case .notify:
-            PhraseText("毎日お知らせの時刻に「監視を始めましょう」と通知し、監視を始めるまで15分おきに4回まで繰り返します。通知の「監視を開始」を押すか、通知をタップすると監視を始めます。先に監視を始めていれば、その夜は通知しません。アプリを終了していても通知は届きます。監視は自動終了の時刻に止まります。")
+            PhraseText("毎日お知らせの時刻に「監視を始めましょう」と通知し、監視を始めるまで15分おきに4回まで繰り返します。通知の「監視を開始」を押すか、通知をタップすると監視を始めます。先に監視を始めていれば、その夜は通知しません。アプリを終了していても通知は届きます。")
         case .autoOpen:
             PhraseText("通知で知らせるのに加えて、夜の時間帯（\(MonitoringSchedule.timeText(nightWindow.startMinutes))〜\(MonitoringSchedule.timeText(nightWindow.endMinutes))）に YouTube などのアプリを開いたとき、まだ監視していなければ、いびきアラームの画面に切り替えて監視を始めます。元のアプリに戻るには、画面の下のふちを右へなぞります。使うには、iPhone の「ショートカット」アプリへの登録が必要です。監視しなかった夜は翌朝 \(MonitoringSchedule.timeText(nightWindow.endMinutes)) にお知らせします。")
         }

@@ -64,9 +64,10 @@ struct AlarmStripSection: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(BedtimeAlarmView.title)
             } footer: {
+                // アプリ名「いびきアラーム」と紛れないよう「アラーム」と言わず、「おやすみコールを休む」と言う (利用者の指摘、2026-12-06)
                 PhraseText(byWeekday
-                           ? "曜日を押すと、毎週その曜日のアラームを止めます。もう一度押すと元に戻ります。"
-                           : "日付を押すと、その日のアラームを止めます。もう一度押すと元に戻ります。左へなぞると先の日付も見られます。")
+                           ? "曜日を押すと、毎週その曜日はおやすみコールを休みます。もう一度押すと元に戻ります。"
+                           : "日付を押すと、その日はおやすみコールを休みます。もう一度押すと元に戻ります。左へなぞると先の日付も見られます。")
             }
         }
     }
@@ -95,7 +96,7 @@ struct AlarmStripSection: View {
                     .buttonStyle(.plain)
                     .containerRelativeFrame(.horizontal, count: 7, spacing: 4)
                     .accessibilityLabel(Text(verbatim: date.formatted(.dateTime.month(.wide).day().weekday(.wide)) + " " + timeText))
-                    .accessibilityValue(isOff ? String(localized: "アラームを止めています") : String(localized: "アラームが鳴ります"))
+                    .accessibilityValue(isOff ? String(localized: "おやすみコールを休みます") : String(localized: "おやすみコールが鳴ります"))
                 }
             }
             .scrollTargetLayout()
@@ -135,7 +136,7 @@ struct AlarmStripSection: View {
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(verbatim: Self.weekdayNames[weekday - 1] + " " + timeText))
-                .accessibilityValue(isOff ? String(localized: "毎週アラームを止めています") : String(localized: "アラームが鳴ります"))
+                .accessibilityValue(isOff ? String(localized: "毎週おやすみコールを休みます") : String(localized: "おやすみコールが鳴ります"))
             }
         }
         .sensoryFeedback(.selection, trigger: skipWeekdays)
