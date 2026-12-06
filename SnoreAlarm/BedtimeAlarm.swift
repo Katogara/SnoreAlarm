@@ -67,6 +67,20 @@ enum BedtimeAlarm {
         }
         #endif
     }
+
+    /// このアプリのアラームが 1 つも残っていないときだけ、`dates` を予約する。
+    /// アプリを入れ直したときなどに、アラームがアプリの知らないうちに消えることがある (2026-12-06 の夜)。
+    /// 鳴っている最中のアラームを取り消さないよう、1 つでも残っていれば何もしない
+    static func restoreIfEmpty(at dates: [Date]) {
+        #if canImport(AlarmKit)
+        guard #available(iOS 26.0, *), !dates.isEmpty, AlarmManager.shared.authorizationState == .authorized else { return }
+        let previous = task
+        task = Task {
+            await previous?.value
+            await BedtimeAlarmScheduler.restoreIfEmpty(with: dates)
+        }
+        #endif
+    }
 }
 
 #if canImport(AlarmKit)
@@ -93,6 +107,13 @@ private enum BedtimeAlarmScheduler {
         }
         DiagnosticLog.write("alarms: cancelled \(existing.count), scheduled \(scheduled)"
             + (dates.first.map { " next=\($0.formatted(date: .abbreviated, time: .shortened))" } ?? ""))
+    }
+
+    static func restoreIfEmpty(with dates: [Date]) async {
+        let existing = (try? AlarmManager.shared.alarms) ?? []
+        guard existing.isEmpty else { return }
+        DiagnosticLog.write("alarms: none found, restoring")
+        await replace(with: dates)
     }
 
     private static func configuration(at date: Date) -> AlarmManager.AlarmConfiguration<BedtimeAlarmMetadata> {

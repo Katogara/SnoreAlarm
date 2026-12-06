@@ -159,6 +159,8 @@ final class SnoreMonitor {
         }
         RecordingStore.deleteExpiredInBackground()
         DiagnosticLog.write("app launched")
+        // 画面を開かずに裏で起動されたとき (ショートカットのオートメーションなど) も、消えたおやすみコールを入れ直す
+        Task { [weak self] in self?.restoreAlarmsIfMissing() }
     }
 
     /// 画面に表示されていない (ロック中・他のアプリを使用中など)
@@ -569,11 +571,32 @@ final class SnoreMonitor {
             alarmDates.append(snooze)
             alarmDates.sort()
         }
+        if UserDefaults.standard.bool(forKey: AlarmSettings.Key.bedtimeAlarmEnabled) && BedtimeAlarm.isSupported && !BedtimeAlarm.isAuthorized {
+            DiagnosticLog.write("alarms: not authorized (\(BedtimeAlarm.authorization)), using notifications")
+        }
         BedtimeAlarm.reschedule(at: alarmDates)
         // 翌朝の知らせは、始め忘れの防止で「アプリを自動で開く」を選んだ人にだけ出す
         notifier.scheduleMissedNightNotices(at: AlarmSettings.autoOpenEnabled()
             ? schedule.missedNightDates(after: Date(), sessions: MonitoringSessionStore.load(), isMonitoring: isMonitoring)
             : [])
+    }
+
+    /// おやすみコールのアラームが 1 つも残っていなければ入れ直す。アプリを入れ直したときなどに、
+    /// アラームが知らないうちに消え、画面を開くまで予約し直されずに鳴らなかったため (2026-12-06 の夜)。
+    /// 起動のたびと、ショートカットのオートメーションで裏で呼ばれたときに確かめる
+    func restoreAlarmsIfMissing() {
+        guard SubscriptionStore.shared.canMonitor,
+              UserDefaults.standard.bool(forKey: AlarmSettings.Key.bedtimeAlarmEnabled),
+              BedtimeAlarm.isAuthorized else { return }
+        schedule = AlarmSettings.load().schedule
+        let isMonitoring = state != .idle && !isDemo
+        let monitoringUntil = isMonitoring ? (scheduledEnd ?? schedule.nextEnd(after: Date())) : nil
+        var dates = schedule.alarmDates(after: Date(), monitoringUntil: monitoringUntil)
+        if let snooze = schedule.snoozeAlarmDate(snoozeAlarmAt, now: Date(), isMonitoring: isMonitoring) {
+            dates.append(snooze)
+            dates.sort()
+        }
+        BedtimeAlarm.restoreIfEmpty(at: dates)
     }
 
     /// ショートカットの「監視が必要か調べる」(`CheckMonitoringNeededIntent`)。アプリの画面は開かずに裏で呼ばれる。
@@ -589,6 +612,8 @@ final class SnoreMonitor {
         if firstTime {
             // 初めて動いたときに、翌朝の知らせの予約を始める
             updateReminders()
+        } else {
+            restoreAlarmsIfMissing()
         }
         return needed
     }
