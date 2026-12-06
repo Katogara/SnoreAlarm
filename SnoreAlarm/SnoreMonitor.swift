@@ -43,7 +43,7 @@ final class SnoreMonitor {
     private(set) var log: [LogEntry] = []
     /// いびき検知デモの実行中 (マイクは使わない)
     private(set) var isDemo = false
-    /// 自動終了する時刻 (監視中で、お知らせ・自動終了がオンのとき)
+    /// 自動終了する時刻 (監視中で、「設定」の「朝に自動で終了する」がオンのとき)
     private(set) var scheduledEnd: Date?
     /// 今回の監視で Apple Watch に通知を送った回数
     private(set) var watchAlertCount = 0
@@ -294,7 +294,7 @@ final class SnoreMonitor {
         }
 
         observeSystemNotifications()
-        scheduledEnd = schedule.isEnabled ? schedule.nextEnd(after: Date()) : nil
+        scheduledEnd = schedule.autoStopDate(after: Date())
         resetAlarmCounts()
         log.removeAll()
         startedAt = Date()
@@ -448,7 +448,7 @@ final class SnoreMonitor {
     func applySchedule() {
         schedule = AlarmSettings.load().schedule
         if state != .idle && !isDemo {
-            scheduledEnd = schedule.isEnabled ? schedule.nextEnd(after: Date()) : nil
+            scheduledEnd = schedule.autoStopDate(after: Date())
             runScheduleTimer()
         }
         if schedule.isEnabled {
@@ -555,7 +555,8 @@ final class SnoreMonitor {
             return
         }
         let isMonitoring = state != .idle && !isDemo
-        let monitoringUntil = isMonitoring ? scheduledEnd : nil
+        // 自動終了をオフにしていても、監視中は夜の終わり (終了の時刻) まで、その夜のお知らせやおやすみコールを出さない
+        let monitoringUntil = isMonitoring ? (scheduledEnd ?? schedule.nextEnd(after: Date())) : nil
         // 「アラームで知らせる」は、アラームの許可があれば通知の代わりにアラームを鳴らす (許可がなければ通知で知らせる)
         let useAlarm = UserDefaults.standard.bool(forKey: AlarmSettings.Key.bedtimeAlarmEnabled) && BedtimeAlarm.isAuthorized
         notifier.scheduleReminders(at: useAlarm ? [] : schedule.reminderDates(after: Date(), monitoringUntil: monitoringUntil))

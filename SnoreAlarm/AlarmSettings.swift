@@ -34,6 +34,8 @@ struct AlarmSettings {
         static let scheduleEnabled = "scheduleEnabled"
         static let scheduleStartMinutes = "scheduleStartMinutes"
         static let scheduleEndMinutes = "scheduleEndMinutes"
+        /// 監視を朝に自動で終了する (時刻は `scheduleEndMinutes`)。おやすみコールなどの始め忘れの防止とは別に切り替える
+        static let autoStopEnabled = "autoStopEnabled"
         /// 一晩の記録の区切り (0 時からの分)。グラフの表示にだけ使う
         static let dayBoundaryMinutes = "dayBoundaryMinutes"
         /// いびきを知らせる端末 (`AlertDevice`)。監視中でも次のアラームから反映する
@@ -121,6 +123,7 @@ struct AlarmSettings {
         static let scheduleEnabled = false
         static let scheduleStartMinutes = 23 * 60
         static let scheduleEndMinutes = 7 * 60
+        static let autoStopEnabled = true
         static let dayBoundaryMinutes = 12 * 60
         static let alertDevice = AlertDevice.iPhone
         static let watchFallback = true
@@ -172,6 +175,9 @@ struct AlarmSettings {
         }
         if defaults.object(forKey: Key.scheduleEndMinutes) != nil {
             settings.schedule.endMinutes = defaults.integer(forKey: Key.scheduleEndMinutes)
+        }
+        if defaults.object(forKey: Key.autoStopEnabled) != nil {
+            settings.schedule.autoStop = defaults.bool(forKey: Key.autoStopEnabled)
         }
         settings.schedule.skipWeekdays = parseWeekdays(defaults.string(forKey: Key.skipWeekdays) ?? "")
         settings.schedule.skipDays = parseDays(defaults.string(forKey: Key.skipDays) ?? "")

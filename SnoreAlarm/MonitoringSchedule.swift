@@ -1,11 +1,15 @@
 import Foundation
 
-/// 寝る時刻のお知らせと監視の自動終了の設定。時刻は 0 時からの分で持つ。
+/// 寝る時刻のお知らせ (おやすみコールなど) と監視の自動終了の設定。時刻は 0 時からの分で持つ。
 /// 開始 (お知らせ) が終了より遅い場合 (23:00〜7:00 など) は日をまたぐ時間帯とみなす。
+/// 終了の時刻は、自動終了の時刻であり、おやすみコールなどが「夜」とみなす時間帯の終わりでもある
 struct MonitoringSchedule: Equatable {
+    /// 始め忘れの防止 (お知らせ・おやすみコール・自動で開く) を使う
     var isOn = false
     var startMinutes = 23 * 60
     var endMinutes = 7 * 60
+    /// 監視を終了の時刻に自動で終了する。2026-12-06 から始め忘れの防止 (`isOn`) とは別に切り替える (利用者の指摘)
+    var autoStop = true
     /// 始め忘れの防止を休む曜日 (`Calendar` の weekday。1 が日曜)。夜の時間帯が始まる日の曜日で見る
     var skipWeekdays: Set<Int> = []
     /// 始め忘れの防止を休む日 (`dayKey` の "yyyy-MM-dd")。夜の時間帯が始まる日で見る
@@ -59,6 +63,11 @@ struct MonitoringSchedule: Equatable {
     /// `date` より後で最初の終了時刻
     func nextEnd(after date: Date, calendar: Calendar = .current) -> Date? {
         Self.next(endMinutes, after: date, calendar: calendar)
+    }
+
+    /// `date` から監視を始めたときに自動で終了する時刻。自動終了がオフなら nil
+    func autoStopDate(after date: Date, calendar: Calendar = .current) -> Date? {
+        autoStop ? nextEnd(after: date, calendar: calendar) : nil
     }
 
     /// 寝る時刻のお知らせを出す時刻 (`days` 日分)。毎日、開始時刻から `reminderInterval` おきに `reminderCount` 回。
