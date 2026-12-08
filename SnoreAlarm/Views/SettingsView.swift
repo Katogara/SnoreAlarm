@@ -41,10 +41,12 @@ struct SettingsView: View {
                         Text("2分以内").tag(120)
                         Text("3分以内").tag(180)
                     }
+                    HelpLink(topics: detectHelp)
                 } header: {
                     Text("検知")
                 } footer: {
-                    PhraseText("指定した時間内に指定回数のいびきを検知すると振動します。誤検知が多い場合は感度を下げるか回数を増やしてください。")
+                    // 説明は 1 文にし、残りは「詳しい説明」に移した (2026-12-08、デザインの見直し)
+                    PhraseText("指定した時間内に指定回数のいびきを検知すると振動します。")
                 }
 
                 Section("振動") {
@@ -66,10 +68,11 @@ struct SettingsView: View {
                         .navigationTitle("Apple Watch")
                         .navigationBarTitleDisplayMode(.inline)
                     }
+                    HelpLink(topics: watchHelp)
                 } header: {
                     Text("Apple Watch")
                 } footer: {
-                    PhraseText("Apple Watch で知らせる設定のとき、Watch に通知を送ってから\(Int(WatchAlert.fallbackWindow / 60))分以内にまたいびきで振動の条件に達したら、Watch では起きなかったとみなして iPhone も振動させます。Watch に通知が届いたかどうかは iPhone から確かめられないためです。Watch などで「振動を止める」を押して止めたときは、起きたとみなして iPhone は振動させません。両方で知らせる設定のときは、はじめから iPhone も振動します。")
+                    PhraseText("Watch に通知してから\(Int(WatchAlert.fallbackWindow / 60))分以内にまた振動の条件に達したら、iPhone も振動させます。")
                 }
 
                 Section {
@@ -106,10 +109,11 @@ struct SettingsView: View {
 
                 Section {
                     DatePicker("1日の区切り", selection: timeBinding($dayBoundaryMinutes), displayedComponents: .hourAndMinute)
+                    HelpLink(topics: dayHelp)
                 } header: {
                     Text("一晩の記録")
                 } footer: {
-                    PhraseText("この時刻から翌日のこの時刻の前までに始めた監視を一晩としてまとめ、最初の開始から最後の終了までをグラフにします (初期値 12:00)。昼に眠る場合は、起きている時間帯の時刻にしてください。")
+                    PhraseText("この時刻を区切りにして、監視を一晩ずつまとめます。")
                 }
 
                 SubscriptionSection(showingPaywall: $showingPaywall, showingManage: $showingManage)
@@ -147,6 +151,24 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    // 設定の「詳しい説明」。項目ごとに、その項目の説明だけを開く。
+    // 文は前に設定の画面の下に出していたものと同じ (訳もそのまま使う)
+
+    private var detectHelp: [HelpView.Topic] {
+        [.init(title: String(localized: "検知"),
+               text: PhraseText("指定した時間内に指定回数のいびきを検知すると振動します。誤検知が多い場合は感度を下げるか回数を増やしてください。"))]
+    }
+
+    private var watchHelp: [HelpView.Topic] {
+        [.init(title: "Apple Watch",
+               text: PhraseText("Apple Watch で知らせる設定のとき、Watch に通知を送ってから\(Int(WatchAlert.fallbackWindow / 60))分以内にまたいびきで振動の条件に達したら、Watch では起きなかったとみなして iPhone も振動させます。Watch に通知が届いたかどうかは iPhone から確かめられないためです。Watch などで「振動を止める」を押して止めたときは、起きたとみなして iPhone は振動させません。両方で知らせる設定のときは、はじめから iPhone も振動します。"))]
+    }
+
+    private var dayHelp: [HelpView.Topic] {
+        [.init(title: String(localized: "一晩の記録"),
+               text: PhraseText("この時刻から翌日のこの時刻の前までに始めた監視を一晩としてまとめ、最初の開始から最後の終了までをグラフにします (初期値 12:00)。昼に眠る場合は、起きている時間帯の時刻にしてください。"))]
     }
 
     /// 0 時からの分を DatePicker の時刻として扱う

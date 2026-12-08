@@ -113,20 +113,6 @@ struct BedtimeAlarmView: View {
         }
     }
 
-    private var skipFooter: String {
-        var text = [String(localized: "夜勤の日など、知らせてほしくない夜を選びます。休む夜は、通知もアラームも出さず、アプリを自動で開くこともしません。")]
-        if skipMode == AlarmSettings.SkipMode.weekdays.rawValue {
-            text.append(String(localized: "選んだ曜日は毎週休みます。「曜日で選ぶ」に変えると、日付で選んだ休む日は消えます。"))
-        } else {
-            text.append(String(localized: "日付は、お知らせの時刻が来る日で選んでください。"))
-        }
-        if startGuard == .alarm {
-            text.append(String(localized: "メイン画面の上に並ぶ日付 (曜日) を押しても、休む日を選べます。"))
-        } else {
-            text.append(String(localized: "急に休みたいときは、メイン画面の「今夜は知らせない」を使ってください。"))
-        }
-        return Phrases.joinSentences(text)
-    }
 
     /// 監視を自動で始める夜の時間帯 (お知らせ・自動終了の時刻か、22:00〜5:00)
     private var nightWindow: MonitoringSchedule {
@@ -246,7 +232,7 @@ struct BedtimeAlarmView: View {
     /// 長い説明は別の画面に置き、読みたい人だけが開く
     private var helpLink: some View {
         NavigationLink("詳しい説明") {
-            BedtimeAlarmHelpView(nightWindow: nightWindow)
+            BedtimeAlarmHelpView(nightWindow: nightWindow, usesAlarm: startGuard == .alarm)
         }
     }
 
@@ -320,7 +306,8 @@ struct BedtimeAlarmView: View {
         } header: {
             Text("休む日")
         } footer: {
-            PhraseText(verbatim: skipFooter)
+            // 説明は 1 文にし、残りは「詳しい説明」に移した (2026-12-08、デザインの見直し)
+            PhraseText("夜勤の日など、知らせてほしくない夜を選びます。")
         }
     }
 
@@ -336,6 +323,8 @@ struct BedtimeAlarmView: View {
 /// 文は前に設定の画面の下に出していたものと同じ (訳もそのまま使う)
 private struct BedtimeAlarmHelpView: View {
     let nightWindow: MonitoringSchedule
+    /// 「アラームで知らせる」を使っているか (休む日の選び方の説明が変わる)
+    let usesAlarm: Bool
 
     var body: some View {
         Form {
@@ -345,9 +334,28 @@ private struct BedtimeAlarmHelpView: View {
                         .padding(.vertical, 4)
                 }
             }
+            Section("休む日") {
+                PhraseText(verbatim: skipText)
+                    .padding(.vertical, 4)
+            }
         }
         .navigationTitle("詳しい説明")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 休む日の説明。前に休む日の下に出していた文を、両方の選び方の分まとめて出す
+    private var skipText: String {
+        var text = [
+            String(localized: "夜勤の日など、知らせてほしくない夜を選びます。休む夜は、通知もアラームも出さず、アプリを自動で開くこともしません。"),
+            String(localized: "日付は、お知らせの時刻が来る日で選んでください。"),
+            String(localized: "選んだ曜日は毎週休みます。「曜日で選ぶ」に変えると、日付で選んだ休む日は消えます。"),
+        ]
+        if usesAlarm {
+            text.append(String(localized: "メイン画面の上に並ぶ日付 (曜日) を押しても、休む日を選べます。"))
+        } else {
+            text.append(String(localized: "急に休みたいときは、メイン画面の「今夜は知らせない」を使ってください。"))
+        }
+        return Phrases.joinSentences(text)
     }
 
     private func text(for mode: BedtimeAlarmView.StartGuard) -> Text {

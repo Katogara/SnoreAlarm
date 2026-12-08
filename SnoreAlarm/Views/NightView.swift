@@ -45,8 +45,10 @@ struct NightView: View {
                         chart(of: night, points: points)
                             .padding(.top, 8)
                         zoomControls(of: night)
+                        // グラフの見方は「詳しい説明」に移した (2026-12-08、デザインの見直し)
+                        HelpLink(topics: [.init(title: nil, text: PhraseText("横が時刻、縦が録音したいびきの大きさ (録音したままの音量) です。灰色の線は、いびきに数えなかった物音 (画面のタップの連続など、途切れ途切れの音) です。紫の帯は iPhone を手に持って使っていたため、いびきを数えるのを休止していた時間で、紫の線はそのあいだに録音した、いびきに似た音です。うすい緑の帯は監視していた時間、オレンジの点線は振動で知らせた時刻です。ピンチで拡大・縮小し、拡大中は左右にスクロールできます。グラフをタップすると、近くのいびきを選んで波形の確認と再生ができます。いびきの録音をオフにしていた間のいびきは表示されません。"))])
                     } footer: {
-                        PhraseText("横が時刻、縦が録音したいびきの大きさ (録音したままの音量) です。灰色の線は、いびきに数えなかった物音 (画面のタップの連続など、途切れ途切れの音) です。紫の帯は iPhone を手に持って使っていたため、いびきを数えるのを休止していた時間で、紫の線はそのあいだに録音した、いびきに似た音です。うすい緑の帯は監視していた時間、オレンジの点線は振動で知らせた時刻です。ピンチで拡大・縮小し、拡大中は左右にスクロールできます。グラフをタップすると、近くのいびきを選んで波形の確認と再生ができます。いびきの録音をオフにしていた間のいびきは表示されません。")
+                        PhraseText("グラフをタップすると、近くのいびきを選んで再生できます。")
                     }
                     if let selected = night.recordings.first(where: { $0.url == selectedURL }) {
                         selectedSection(selected, in: night)
@@ -246,7 +248,7 @@ struct NightView: View {
             (recording.isSnore ? Text("選んだいびき (\(position + 1) / \(night.recordings.count))") : Text("選んだ音 (\(position + 1) / \(night.recordings.count))"))
         } footer: {
             if monitor.isActive {
-                PhraseText("監視中は再生できません (再生した音をいびきと誤検知しないため)。")
+                PhraseText("監視中は録音を再生できません。")
             }
         }
     }

@@ -62,7 +62,7 @@ struct ContentView: View {
                         // ログが長いとフッターは見えないため、先頭に出す
                         if monitor.isActive && !monitor.isDemo {
                             Label {
-                                PhraseText("監視中は録音を再生できません (再生した音をいびきと誤検知しないため)。監視を終了すると再生できます。")
+                                PhraseText("監視中は録音を再生できません。")
                             } icon: {
                                 Image(systemName: "speaker.slash")
                             }
@@ -76,10 +76,12 @@ struct ContentView: View {
                         Text("ログ")
                     }
                 } else {
+                    // 説明は 1 文にし、残りは「詳しい説明」に移した (2026-12-08、デザインの見直し)
                     Section {
-                        PhraseText("iPhoneを充電しながら枕元に置き、「監視を開始」を押してください。画面をロックしても検知を続けます。\n\nいびきが続くとバイブレーションで知らせます (画面ロック中は通知も出します)。寝返りを打つなど、姿勢を変えるきっかけにしてください。\n\n「いびき検知デモ」を押すと、設定した条件でいびきを検知したときの動作 (ログと振動) を試せます。デモ中に画面をロックすると、通知も確認できます (知らせる端末が Apple Watch なら Watch に通知します)。\n\n右上の目覚ましのボタンから「おやすみコール」をオンにすると、監視を始め忘れた夜に、決めた時刻にアラームで知らせます。朝は自動で監視を止めます。")
+                        PhraseText("iPhoneを充電しながら枕元に置き、「監視を開始」を押してください。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                        HelpLink(topics: MainHelp.topics)
                     }
                 }
             }
@@ -206,13 +208,10 @@ private struct AlertDeviceSection: View {
                 }
             }
         } footer: {
+            // 説明は寝る前にすることの 1 文にし、残りは「詳しい説明」(メイン画面の下) に移した (2026-12-08)
             if alertDevice.usesWatch {
                 VStack(alignment: .leading, spacing: 4) {
-                    if alertDevice == .both {
-                        PhraseText("Apple Watch と iPhone の両方を振動させて知らせます。どちらかで止めると、両方の振動が止まります。iPhone の画面をロック (自動ロックで可) し、Watch を消音モードにして (音を出さず振動だけにするため) 着けたまま寝てください。寝る前に「Watch に届くかテスト」で確かめられます。")
-                    } else {
-                        PhraseText("Apple Watch の振動で知らせます (パートナーの睡眠を妨げません)。iPhone の画面をロック (自動ロックで可) し、Watch を消音モードにして (音を出さず振動だけにするため) 着けたまま寝てください。寝る前に「Watch に届くかテスト」で確かめられます。")
-                    }
+                    PhraseText("iPhone の画面をロックし、消音モードの Watch を着けて寝てください。")
                     ForEach(monitor.watchProblems, id: \.self) { problem in
                         PhraseText(verbatim: "⚠️ " + problem.summary)
                             .foregroundStyle(.orange)
@@ -222,9 +221,32 @@ private struct AlertDeviceSection: View {
                     }
                 }
             } else {
-                PhraseText("iPhone 本体の振動で知らせます (安定して動きます)。")
+                PhraseText("iPhone 本体の振動で知らせます。")
             }
         }
+    }
+}
+
+/// メイン画面の「詳しい説明」。文は前にメイン画面に出していたものと同じ
+enum MainHelp {
+    @MainActor
+    static var topics: [HelpView.Topic] {
+        [
+            .init(title: String(localized: "いびきアラーム"),
+                  text: PhraseText("iPhoneを充電しながら枕元に置き、「監視を開始」を押してください。画面をロックしても検知を続けます。\n\nいびきが続くとバイブレーションで知らせます (画面ロック中は通知も出します)。寝返りを打つなど、姿勢を変えるきっかけにしてください。\n\n「いびき検知デモ」を押すと、設定した条件でいびきを検知したときの動作 (ログと振動) を試せます。デモ中に画面をロックすると、通知も確認できます (知らせる端末が Apple Watch なら Watch に通知します)。\n\n右上の目覚ましのボタンから「おやすみコール」をオンにすると、監視を始め忘れた夜に、決めた時刻にアラームで知らせます。朝は自動で監視を止めます。")),
+            .init(title: AlertDevice.iPhone.label,
+                  text: PhraseText("iPhone 本体の振動で知らせます (安定して動きます)。")),
+            .init(title: AlertDevice.watch.label,
+                  text: PhraseText("Apple Watch の振動で知らせます (パートナーの睡眠を妨げません)。iPhone の画面をロック (自動ロックで可) し、Watch を消音モードにして (音を出さず振動だけにするため) 着けたまま寝てください。寝る前に「Watch に届くかテスト」で確かめられます。")),
+            .init(title: AlertDevice.both.label,
+                  text: PhraseText("Apple Watch と iPhone の両方を振動させて知らせます。どちらかで止めると、両方の振動が止まります。iPhone の画面をロック (自動ロックで可) し、Watch を消音モードにして (音を出さず振動だけにするため) 着けたまま寝てください。寝る前に「Watch に届くかテスト」で確かめられます。")),
+            .init(title: String(localized: "休止中 (iPhone を使用中)"),
+                  text: PhraseText("手に持って使っているあいだは、タップの音などをいびきと間違えないよう、いびきを数えません (いびきに似た音は録音します)。iPhone を置いて\(Int(SnoreMonitor.resumeAfterStill / 60))分たつか、画面をロックして\(Int(SnoreMonitor.resumeAfterLock / 60))分たつと数え始めます")),
+            .init(title: String(localized: "まだ寝ないとき"),
+                  text: PhraseText("お風呂などで、まだ監視を始めたくないときに押します。選んだ時間のあとに、もう一度おやすみコールを鳴らします。")),
+            .init(title: nil,
+                  text: PhraseText("監視中は録音を再生できません (再生した音をいびきと誤検知しないため)。監視を終了すると再生できます。")),
+        ]
     }
 }
 
@@ -339,7 +361,7 @@ private struct SnoozeSection: View {
                     monitor.cancelSnooze()
                 }
             } footer: {
-                PhraseText("寝る準備ができたら、おやすみコールを待たずに「監視を開始」を押してください。監視を始めると、このおやすみコールは取り消します。")
+                PhraseText("監視を始めると、このおやすみコールは取り消します。")
             }
         } else if usesAlarm && canSnooze {
             Section {
@@ -360,9 +382,10 @@ private struct SnoozeSection: View {
             } header: {
                 Text("まだ寝ないとき")
             } footer: {
+                // 「お風呂などで…」は見出しの「まだ寝ないとき」で伝わるため、「詳しい説明」に移した (2026-12-08)
                 PhraseText(isMonitoring
-                           ? "お風呂などで、まだ監視を始めたくないときに押します。監視を終えて、選んだ時間のあとにもう一度おやすみコールを鳴らします。"
-                           : "お風呂などで、まだ監視を始めたくないときに押します。選んだ時間のあとに、もう一度おやすみコールを鳴らします。")
+                           ? "監視を終えて、選んだ時間のあとにもう一度おやすみコールを鳴らします。"
+                           : "選んだ時間のあとに、もう一度おやすみコールを鳴らします。")
             }
         }
     }
@@ -539,13 +562,14 @@ private struct StatusCard: View {
             if monitor.isDemo {
                 return "マイクは使わず、設定どおりの条件でいびきを流しています"
             }
+            // 説明は 1 文にした。数えない理由は「詳しい説明」にある (2026-12-08)
             if monitor.isPausedForScreen {
-                return "手に持って使っているあいだは、タップの音などをいびきと間違えないよう、いびきを数えません (いびきに似た音は録音します)。iPhone を置いて\(Int(SnoreMonitor.resumeAfterStill / 60))分たつか、画面をロックして\(Int(SnoreMonitor.resumeAfterLock / 60))分たつと数え始めます"
+                return "iPhone を置いて\(Int(SnoreMonitor.resumeAfterStill / 60))分たつか、画面をロックして\(Int(SnoreMonitor.resumeAfterLock / 60))分たつと、いびきを数え始めます"
             }
             if let end = monitor.scheduledEnd {
-                return "画面をロックしても監視を続け、いびきを検知すると通知と振動で知らせます。\(end.formatted(date: .omitted, time: .shortened)) に自動で終了します"
+                return "画面をロックしても監視を続け、\(end.formatted(date: .omitted, time: .shortened)) に自動で終了します"
             }
-            return "画面をロックしても監視を続け、いびきを検知すると通知と振動で知らせます"
+            return "画面をロックしても監視を続けます"
         case .alarming:
             return "いびきを検知しました"
         }
